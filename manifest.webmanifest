@@ -1,0 +1,40 @@
+{
+  "name": "POSPro - ប្រព័ន្ធគ្រប់គ្រងការលក់ទំនើប",
+  "short_name": "POSPro",
+  "description": "ប្រព័ន្ធគ្រប់គ្រងការលក់ POS ភាសាខ្មែរ៖ លក់ទំនិញ ស្ដុក ចំណូល-ចំណាយ បញ្ជីជំពាក់ និងវិក្កយបត្រ ២ រូបិយប័ណ្ណ (USD/KHR)។",
+  "lang": "km",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

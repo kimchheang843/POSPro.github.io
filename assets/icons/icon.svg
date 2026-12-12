@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="POSPro">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1224" />
+      <stop offset="100%" stop-color="#060913" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#14b8a6" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="url(#accentGrad)" opacity="0.16" />
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="none" stroke="url(#accentGrad)" stroke-width="10" opacity="0.45" />
+  <!-- POS Receipt / Terminal Icon -->
+  <rect x="132" y="108" width="248" height="296" rx="34" fill="url(#accentGrad)" />
+  <rect x="168" y="146" width="176" height="68" rx="14" fill="#060913" opacity="0.92" />
+  <!-- Price / Check line inside screen -->
+  <rect x="190" y="168" width="84" height="12" rx="6" fill="#34d399" />
+  <circle cx="314" cy="180" r="12" fill="#fbbf24" />
+  <!-- Keypad dots -->
+  <rect x="168" y="242" width="48" height="34" rx="10" fill="#020617" opacity="0.82" />
+  <rect x="232" y="242" width="48" height="34" rx="10" fill="#020617" opacity="0.82" />
+  <rect x="296" y="242" width="48" height="34" rx="10" fill="#020617" opacity="0.82" />
+  <rect x="168" y="292" width="48" height="34" rx="10" fill="#020617" opacity="0.82" />
+  <rect x="232" y="292" width="48" height="34" rx="10" fill="#020617" opacity="0.82" />
+  <rect x="296" y="292" width="48" height="82" rx="10" fill="#ffffff" opacity="0.95" />
+  <rect x="168" y="340" width="112" height="34" rx="10" fill="#020617" opacity="0.82" />
+</svg>

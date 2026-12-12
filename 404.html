@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>រកមិនឃើញទំព័រ (404) - POSPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.14), transparent 45%), #060913;
+      color: #f8fafc;
+      font-family: 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+      border-radius: 1.5rem;
+      background: linear-gradient(145deg, rgba(17, 25, 45, 0.85), rgba(11, 17, 32, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 1.1rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 1.4rem; }
+    p { margin: 0 0 1.5rem; font-size: 0.9rem; color: #94a3b8; }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      color: #020617;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">🏪</div>
+    <h1>រកមិនឃើញទំព័រ (404)</h1>
+    <p>តំណភ្ជាប់ដែលអ្នកបានបើកមិនមាននៅក្នុងប្រព័ន្ធ POSPro ទេ។</p>
+    <a id="home-link" class="btn" href="./">🏠 ត្រឡប់ទៅផ្ទាំងដើម</a>
+  </main>
+  <script>
+    (function () {
+      var link = document.getElementById('home-link');
+      if (!link) return;
+      if (location.hostname.endsWith('.github.io')) {
+        var parts = location.pathname.split('/').filter(Boolean);
+        link.href = parts.length > 0 ? '/' + parts[0] + '/' : '/';
+      } else {
+        link.href = '/';
+      }
+    })();
+  </script>
+</body>
+</html>

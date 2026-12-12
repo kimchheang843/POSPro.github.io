@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ប្រព័ន្ធគ្រប់គ្រងការលក់ទំនើប - POSPro</title>
+  <meta name="description" content="ប្រព័ន្ធគ្រប់គ្រងការលក់ POSPro ជាភាសាខ្មែរ៖ លក់ទំនិញរហ័ស គ្រប់គ្រងស្ដុក ចំណូល-ចំណាយ បញ្ជីអតិថិជនជំពាក់ វិក្កយបត្រ និងប្រើរូបិយប័ណ្ណ USD/KHR ។" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="POSPro" />
+
+  <!-- Open Graph / Social Share -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="km_KH" />
+  <meta property="og:title" content="ប្រព័ន្ធគ្រប់គ្រងការលក់ទំនើប - POSPro" />
+  <meta property="og:description" content="កម្មវិធី POS ភាសាខ្មែរសម្រាប់ហាងទំនិញ គ្រប់គ្រងស្ដុក ចំណូល-ចំណាយ និងបញ្ជីជំពាក់។" />
+
+  <!-- Icons & PWA Manifest (relative paths work on both root and subpath hosting) -->
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Google Font: Kantumruy Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#060913',
+            midnight: '#0c1222',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body class="min-h-screen text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <noscript>
+    <div style="padding:1.5rem;margin:1rem;border-radius:1rem;background:#1e293b;color:#f8fafc;text-align:center;font-family:sans-serif;">
+      កម្មវិធី POSPro ត្រូវការ JavaScript ដើម្បីដំណើរការ។ សូមបើក JavaScript ក្នុងកម្មវិធីរុករករបស់អ្នក។
+    </div>
+  </noscript>
+
+  <!-- Ambient Background Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 no-print" aria-hidden="true">
+    <div style="background-color: var(--blob-1)" class="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-[120px] transition-colors duration-500"></div>
+    <div style="background-color: var(--blob-2)" class="absolute top-1/3 -right-24 w-96 h-96 rounded-full blur-[130px] transition-colors duration-500"></div>
+    <div style="background-color: var(--blob-3)" class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full blur-[130px] transition-colors duration-500"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="relative z-10 flex min-h-screen">
+
+    <!-- Desktop Left Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 xl:w-72 lg:flex-col lg:fixed lg:inset-y-0 glass-card border-r border-white/10 rounded-none z-30">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl theme-btn-primary flex items-center justify-center text-2xl shrink-0">
+            🏪
+          </div>
+          <div class="min-w-0">
+            <h1 id="sidebar-shop-name" class="font-bold text-base text-white truncate">ហាងទំនិញ មិត្តភាព</h1>
+            <p class="text-xs theme-text flex items-center gap-1.5 font-medium">
+              <span class="w-2 h-2 rounded-full theme-bg-solid animate-pulse"></span>
+              <span>ប្រព័ន្ធលក់ POS ទំនើប</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto" aria-label="ម៉ឺនុយចម្បង">
+        <button data-tab="dashboard" onclick="App.switchTab('dashboard')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-200 text-left">
+          <span class="text-xl">📊</span>
+          <span class="flex-1">ផ្ទាំងគ្រប់គ្រង</span>
+        </button>
+
+        <button data-tab="pos" onclick="App.switchTab('pos')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-200 text-left">
+          <span class="text-xl">🛒</span>
+          <span class="flex-1">លក់ទំនិញ</span>
+          <span id="sidebar-cart-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full theme-bg-solid">0</span>
+        </button>
+
+        <button data-tab="inventory" onclick="App.switchTab('inventory')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-200 text-left">
+          <span class="text-xl">📦</span>
+          <span class="flex-1">ស្ដុកទំនិញ</span>
+          <span id="sidebar-lowstock-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+        </button>
+
+        <button data-tab="finance" onclick="App.switchTab('finance')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-200 text-left">
+          <span class="text-xl">💰</span>
+          <span class="flex-1">ចំណូល-ចំណាយ</span>
+        </button>
+
+        <button data-tab="debts" onclick="App.switchTab('debts')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-200 text-left">
+          <span class="text-xl">📝</span>
+          <span class="flex-1">បញ្ជីជំពាក់</span>
+          <span id="sidebar-debt-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">0</span>
+        </button>
+      </nav>
+
+      <!-- Exchange Rate, Settings & Backup Footer -->
+      <div class="p-4 border-t border-white/10 space-y-2.5">
+        <button onclick="App.openSettingsModal()" class="w-full glass-soft hover:bg-white/10 transition rounded-2xl p-3 text-left flex items-center justify-between group">
+          <div>
+            <p class="text-[11px] text-slate-400">ការកំណត់ និងអត្រាប្តូរប្រាក់</p>
+            <p id="sidebar-rate-display" class="text-sm font-bold text-amber-300">$1 = 4,100 ៛</p>
+          </div>
+          <span class="text-lg group-hover:rotate-45 transition-transform duration-300">⚙️</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="App.exportJSON()" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-1.5" title="ទាញយកទិន្នន័យ JSON">
+            <span>⬇️</span>
+            <span>នាំចេញ</span>
+          </button>
+          <button onclick="App.triggerImportJSON()" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-1.5" title="បញ្ចូលទិន្នន័យ JSON">
+            <span>⬆️</span>
+            <span>នាំចូល</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-64 xl:pl-72 flex flex-col min-w-0 pb-24 lg:pb-6">
+
+      <!-- Top Header (Responsive Mobile + Desktop) -->
+      <header class="sticky top-0 z-20 glass-card border-b border-white/10 rounded-none px-4 sm:px-6 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl theme-btn-primary flex items-center justify-center text-lg">
+              🏪
+            </div>
+            <div class="min-w-0">
+              <h2 id="header-page-title" class="text-base sm:text-xl font-bold text-white truncate">📊 ផ្ទាំងគ្រប់គ្រង</h2>
+              <p id="header-clock" class="text-[11px] sm:text-xs text-slate-400 truncate"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="App.openSettingsModal()" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5">
+              <span>💱</span>
+              <span id="header-rate-badge">4,100 ៛/$</span>
+            </button>
+
+            <button onclick="App.exportJSON()" class="hidden sm:flex lg:hidden px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition items-center gap-1.5">
+              <span>💾</span>
+              <span>បម្រុងទុក</span>
+            </button>
+
+            <button onclick="App.openSettingsModal()" class="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-base transition" aria-label="ការកំណត់">
+              ⚙️
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Views -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- =========================================================
+             TAB 1: DASHBOARD (ផ្ទាំងគ្រប់គ្រង)
+             ========================================================= -->
+        <section id="view-dashboard" class="tab-view space-y-6 animate-view">
+          <!-- KPI Summary Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Today's Sales -->
+            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group hover:border-emerald-500/30 transition">
+              <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl group-hover:bg-emerald-500/20 transition"></div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-medium text-slate-400">លក់បានថ្ងៃនេះ</p>
+                  <h3 id="kpi-today-sales-usd" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">$0.00</h3>
+                  <p id="kpi-today-sales-khr" class="text-xs font-medium text-slate-300 mt-0.5">0 ៛</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-2xl shrink-0">
+                  💵
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                <span id="kpi-today-orders">0 វិក្កយបត្រថ្ងៃនេះ</span>
+                <button onclick="App.switchTab('pos')" class="theme-text hover:opacity-80 font-medium">+ លក់ថ្មី →</button>
+              </div>
+            </div>
+
+            <!-- Total Profit -->
+            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group hover:border-cyan-500/30 transition">
+              <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-cyan-500/10 blur-xl group-hover:bg-cyan-500/20 transition"></div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-medium text-slate-400">ប្រាក់ចំណេញសរុប</p>
+                  <h3 id="kpi-total-profit-usd" class="text-2xl sm:text-3xl font-bold text-cyan-400 mt-1">$0.00</h3>
+                  <p id="kpi-total-profit-khr" class="text-xs font-medium text-slate-300 mt-0.5">0 ៛</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-2xl shrink-0">
+                  📈
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                <span id="kpi-net-profit-note">ចំណេញសុទ្ធ៖ $0.00</span>
+                <button onclick="App.switchTab('finance')" class="text-cyan-400 hover:text-cyan-300 font-medium">របាយការណ៍ →</button>
+              </div>
+            </div>
+
+            <!-- Low Stock Alerts -->
+            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group hover:border-amber-500/30 transition">
+              <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-amber-500/10 blur-xl group-hover:bg-amber-500/20 transition"></div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-medium text-slate-400">ទំនិញជិតអស់ស្ដុក</p>
+                  <h3 id="kpi-low-stock-count" class="text-2xl sm:text-3xl font-bold text-amber-400 mt-1">0 មុខ</h3>
+                  <p id="kpi-low-stock-sub" class="text-xs font-medium text-slate-300 mt-0.5">សុវត្ថិភាពស្ដុក</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-2xl shrink-0">
+                  ⚠️
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                <span id="kpi-total-products">សរុប 0 មុខទំនិញ</span>
+                <button onclick="App.switchTab('inventory')" class="text-amber-400 hover:text-amber-300 font-medium">ពិនិត្យស្ដុក →</button>
+              </div>
+            </div>
+
+            <!-- Total Unpaid Debt -->
+            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group hover:border-rose-500/30 transition">
+              <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-rose-500/10 blur-xl group-hover:bg-rose-500/20 transition"></div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-medium text-slate-400">ជំពាក់សរុបមិនទាន់សង</p>
+                  <h3 id="kpi-unpaid-debt-usd" class="text-2xl sm:text-3xl font-bold text-rose-400 mt-1">$0.00</h3>
+                  <p id="kpi-unpaid-debt-khr" class="text-xs font-medium text-slate-300 mt-0.5">0 ៛</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-2xl shrink-0">
+                  🧾
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                <span id="kpi-active-debtors">0 បញ្ជីកំពុងជំពាក់</span>
+                <button onclick="App.switchTab('debts')" class="text-rose-400 hover:text-rose-300 font-medium">តាមដានបំណុល →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions + Weekly Chart & Low Stock Panel -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- 7-Day Sales Mini Chart + Quick Actions -->
+            <div class="xl:col-span-7 glass-card rounded-3xl p-5 flex flex-col justify-between gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <span>📅</span>
+                    <span>សកម្មភាពលក់ ៧ ថ្ងៃចុងក្រោយ</span>
+                  </h3>
+                  <p id="dashboard-chart-subtitle" class="text-xs text-slate-400">ទិន្នន័យសង្ខេបប្រចាំថ្ងៃគិតជាដុល្លារ ($)</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="App.switchTab('pos')" class="px-3.5 py-2 rounded-xl theme-btn-primary font-bold text-xs">
+                    🛒 បើកផ្ទាំងលក់
+                  </button>
+                  <button onclick="App.openExpenseModal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs transition">
+                    💸 កត់ត្រាចំណាយ
+                  </button>
+                </div>
+              </div>
+
+              <div id="dashboard-7day-chart" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-44 pt-4">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Low Stock Alert List -->
+            <div class="xl:col-span-5 glass-card rounded-3xl p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>🚨</span>
+                  <span>ទំនិញជិតអស់ស្ដុក</span>
+                </h3>
+                <button onclick="App.switchTab('inventory')" class="text-xs text-amber-400 hover:text-amber-300 font-medium">
+                  គ្រប់គ្រងស្ដុក →
+                </button>
+              </div>
+              <div id="dashboard-low-stock-list" class="space-y-2.5 flex-1 max-h-56 overflow-y-auto pr-1">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="glass-card rounded-3xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>🕒</span>
+                  <span>ប្រតិបត្តិការលក់ថ្មីៗ</span>
+                </h3>
+                <p class="text-xs text-slate-400">បង្ហាញវិក្កយបត្រលក់ចេញចុងក្រោយបំផុត</p>
+              </div>
+              <button onclick="App.switchTab('pos')" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
+                + បង្កើតការលក់ថ្មី
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="border-b border-white/10 text-xs text-slate-400">
+                    <th class="py-3 px-3 font-medium">លេខវិក្កយបត្រ</th>
+                    <th class="py-3 px-3 font-medium">អតិថិជន</th>
+                    <th class="py-3 px-3 font-medium">មុខទំនិញ</th>
+                    <th class="py-3 px-3 font-medium">កាលបរិច្ឆេទ</th>
+                    <th class="py-3 px-3 font-medium">ស្ថានភាព</th>
+                    <th class="py-3 px-3 font-medium text-right">សរុបទឹកប្រាក់</th>
+                    <th class="py-3 px-3 font-medium text-right">វិក្កយបត្រ</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-sales" class="divide-y divide-white/5 text-sm">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: POS (លក់ទំនិញ)
+             ========================================================= -->
+        <section id="view-pos" class="tab-view hidden animate-view">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Product Catalog Column -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+              <!-- Search & Filter Bar -->
+              <div class="glass-card rounded-3xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                    <input
+                      id="pos-search-input"
+                      type="text"
+                      placeholder="ស្វែងរកឈ្មោះទំនិញ ឬប្រភេទ..."
+                      class="glass-input w-full pl-10 pr-9 py-2.5 rounded-2xl text-sm"
+                    />
+                    <button id="pos-search-clear" onclick="App.clearPOSSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm">✖️</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="pos-top-cart-btn" type="button" onclick="App.toggleMobileCart(true)" class="lg:hidden flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-100 transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                      <span>🛒</span>
+                      <span id="pos-top-cart-label">កន្ត្រក (0)</span>
+                    </button>
+                    <button type="button" onclick="App.openProductModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                      <span>➕</span>
+                      <span>បន្ថែមទំនិញថ្មី</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Category Pills -->
+                <div id="pos-category-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <!-- Products Grid -->
+              <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-36 lg:pb-4">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Interactive Shopping Cart Column (Desktop sticky / Mobile drawer) -->
+            <div id="pos-cart-drawer" class="fixed inset-0 z-40 hidden lg:block lg:static lg:z-auto lg:col-span-5 xl:col-span-4">
+              <!-- Mobile Backdrop -->
+              <div onclick="App.toggleMobileCart(false)" class="lg:hidden fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+              <!-- Cart Card -->
+              <div class="relative z-10 h-[100dvh] max-h-[100dvh] lg:h-[calc(100vh-6.75rem)] lg:max-h-[calc(100vh-6.75rem)] lg:sticky lg:top-24 ml-auto w-full max-w-md lg:max-w-none glass-card rounded-none sm:rounded-l-3xl lg:rounded-3xl flex flex-col overflow-hidden">
+                <!-- Cart Header -->
+                <div class="p-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-xl">🛍️</span>
+                    <div class="min-w-0">
+                      <h3 class="font-bold text-base text-white truncate">កន្ត្រកទំនិញ</h3>
+                      <p id="cart-item-summary" class="text-xs text-slate-400">0 មុខទំនិញ</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="App.clearCart()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold transition">
+                      🗑️ សម្អាត
+                    </button>
+                    <button type="button" onclick="App.toggleMobileCart(false)" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                      ✖️ បិទ
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Cart Items List -->
+                <div id="pos-cart-items" class="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4 space-y-2.5">
+                  <!-- Rendered by JS -->
+                </div>
+
+                <!-- Discount & Dual Currency Summary -->
+                <div class="p-4 border-t border-white/10 bg-slate-950/40 rounded-b-3xl space-y-3 shrink-0">
+                  <!-- Discount Control -->
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="pos-discount-input" class="text-xs font-medium text-slate-300 whitespace-nowrap">🏷️ បញ្ចុះតម្លៃ៖</label>
+                    <div class="flex items-center gap-1.5 flex-1 max-w-[210px]">
+                      <input
+                        id="pos-discount-input"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value="0"
+                        class="glass-input w-full px-3 py-1.5 rounded-xl text-sm text-right font-semibold"
+                        placeholder="0"
+                      />
+                      <div class="flex rounded-xl overflow-hidden border border-white/10 bg-slate-900 shrink-0">
+                        <button id="discount-type-usd" onclick="App.setDiscountType('usd')" class="px-2.5 py-1.5 text-xs font-bold theme-bg-solid transition">$</button>
+                        <button id="discount-type-pct" onclick="App.setDiscountType('pct')" class="px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:text-white transition">%</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Totals Breakdown -->
+                  <div class="space-y-1.5 text-sm pt-1 border-t border-white/5">
+                    <div class="flex justify-between text-slate-400 text-xs">
+                      <span>សរុបរង</span>
+                      <span id="cart-subtotal-display">$0.00 (0 ៛)</span>
+                    </div>
+                    <div class="flex justify-between text-amber-300 text-xs">
+                      <span>បញ្ចុះតម្លៃ</span>
+                      <span id="cart-discount-display">-$0.00 (0 ៛)</span>
+                    </div>
+                    <div class="flex justify-between items-baseline pt-2 border-t border-white/10">
+                      <span class="font-bold text-white text-base">សរុបត្រូវបង់</span>
+                      <div class="text-right">
+                        <div id="cart-total-usd" class="text-2xl font-extrabold text-emerald-400">$0.00</div>
+                        <div id="cart-total-khr" class="text-sm font-bold text-amber-300">0 ៛</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Checkout Button -->
+                  <button
+                    id="pos-checkout-btn"
+                    onclick="App.openCheckoutModal()"
+                    disabled
+                    class="w-full py-3.5 rounded-2xl theme-btn-primary font-bold text-base flex items-center justify-center gap-2"
+                  >
+                    <span>💳</span>
+                    <span>គិតលុយ / ទូទាត់ប្រាក់</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Floating Cart Bar -->
+          <div id="mobile-floating-cart-bar" class="lg:hidden fixed bottom-[4.65rem] left-3 right-3 z-30 hidden">
+            <button type="button" onclick="App.toggleMobileCart(true)" class="w-full glass-card theme-border-soft bg-slate-900/95 rounded-2xl px-4 py-3 flex items-center justify-between shadow-2xl active:scale-[0.99] transition">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl theme-bg-solid font-bold flex items-center justify-center text-lg">
+                  🛒
+                </div>
+                <div class="text-left">
+                  <p class="text-xs text-slate-300">កន្ត្រកទំនិញ (<span id="mobile-cart-count">0</span> មុខ)</p>
+                  <p id="mobile-cart-khr" class="text-xs text-amber-300 font-semibold">0 ៛</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mobile-cart-usd" class="text-lg font-extrabold theme-text">$0.00</span>
+                <span class="px-3 py-1.5 rounded-xl theme-bg-solid text-xs font-bold">មើលកន្ត្រក</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: INVENTORY (ស្ដុកទំនិញ)
+             ========================================================= -->
+        <section id="view-inventory" class="tab-view hidden space-y-5 animate-view">
+          <!-- Inventory Summary Bar -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">មុខទំនិញសរុប</p>
+              <p id="inv-stat-count" class="text-xl font-bold text-white mt-1">0 មុខ</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">បរិមាណស្ដុកសរុប</p>
+              <p id="inv-stat-units" class="text-xl font-bold text-cyan-400 mt-1">0 ឯកតា</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">តម្លៃដើមក្នុងស្ដុក</p>
+              <p id="inv-stat-cost" class="text-xl font-bold text-indigo-300 mt-1">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">ទំនិញជិតអស់ / អស់ស្ដុក</p>
+              <p id="inv-stat-low" class="text-xl font-bold text-amber-400 mt-1">0 មុខ</p>
+            </div>
+          </div>
+
+          <!-- Inventory Controls -->
+          <div class="glass-card rounded-3xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-col sm:flex-row gap-3 flex-1">
+              <div class="relative flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                <input id="inv-search-input" type="text" placeholder="ស្វែងរកទំនិញក្នុងស្ដុក..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm" />
+              </div>
+              <select id="inv-category-filter" class="glass-input px-3.5 py-2.5 rounded-2xl text-sm min-w-[150px]">
+                <option value="all">ប្រភេទ៖ ទាំងអស់</option>
+              </select>
+              <select id="inv-stock-filter" class="glass-input px-3.5 py-2.5 rounded-2xl text-sm min-w-[150px]">
+                <option value="all">ស្ដុក៖ ទាំងអស់</option>
+                <option value="in">មានស្ដុកគ្រប់</option>
+                <option value="low">ជិតអស់ស្ដុក</option>
+                <option value="out">អស់ស្ដុក (0)</option>
+              </select>
+            </div>
+            <button onclick="App.openProductModal()" class="px-5 py-2.5 rounded-2xl theme-btn-primary font-bold text-sm flex items-center justify-center gap-2 shrink-0">
+              <span>➕</span>
+              <span>បន្ថែមទំនិញថ្មី</span>
+            </button>
+          </div>
+
+          <!-- Inventory Table (Desktop) & Cards (Mobile) -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[760px]">
+                <thead>
+                  <tr class="border-b border-white/10 text-xs text-slate-400">
+                    <th class="py-3 px-3 font-medium">ទំនិញ</th>
+                    <th class="py-3 px-3 font-medium">ប្រភេទ</th>
+                    <th class="py-3 px-3 font-medium text-right">តម្លៃដើម</th>
+                    <th class="py-3 px-3 font-medium text-right">តម្លៃលក់</th>
+                    <th class="py-3 px-3 font-medium text-right">ចំណេញ/ឯកតា</th>
+                    <th class="py-3 px-3 font-medium text-center">ចំនួនស្ដុក</th>
+                    <th class="py-3 px-3 font-medium text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-table-body" class="divide-y divide-white/5 text-sm">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="inv-mobile-cards" class="md:hidden space-y-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: INCOME & EXPENSE (ចំណូល-ចំណាយ)
+             ========================================================= -->
+        <section id="view-finance" class="tab-view hidden space-y-5 animate-view">
+          <!-- Date & Type Filters -->
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="App.setFinancePreset('today')" data-preset="today" class="fin-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">📅 ថ្ងៃនេះ</button>
+                <button onclick="App.setFinancePreset('month')" data-preset="month" class="fin-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">🗓️ ខែនេះ</button>
+                <button onclick="App.setFinancePreset('all')" data-preset="all" class="fin-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">♾️ ទាំងអស់</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="App.openExpenseModal('expense')" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-500/20 transition flex items-center gap-1.5">
+                  <span>➖</span>
+                  <span>បន្ថែមចំណាយប្រចាំថ្ងៃ</span>
+                </button>
+                <button onclick="App.openExpenseModal('income')" class="px-4 py-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                  <span>➕</span>
+                  <span>ចំណូលផ្សេងៗ</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ចាប់ពីថ្ងៃ</label>
+                <input id="fin-date-from" type="date" class="glass-input w-full px-3 py-2 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ដល់ថ្ងៃ</label>
+                <input id="fin-date-to" type="date" class="glass-input w-full px-3 py-2 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">ប្រភេទប្រតិបត្តិការ</label>
+                <select id="fin-type-filter" class="glass-input w-full px-3 py-2 rounded-xl text-sm">
+                  <option value="all">ទាំងអស់ (ចំណូល និង ចំណាយ)</option>
+                  <option value="income">📈 ចំណូលតែប៉ុណ្ណោះ</option>
+                  <option value="expense">📉 ចំណាយតែប៉ុណ្ណោះ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Summary KPIs -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-card rounded-3xl p-5 border-l-4 border-l-emerald-500">
+              <p class="text-xs text-slate-400">📈 ចំណូលសរុប (តាមកាលបរិច្ឆេទជ្រើស)</p>
+              <h3 id="fin-total-income-usd" class="text-2xl font-extrabold text-emerald-400 mt-1">$0.00</h3>
+              <p id="fin-total-income-khr" class="text-xs text-slate-300 mt-0.5">0 ៛</p>
+            </div>
+            <div class="glass-card rounded-3xl p-5 border-l-4 border-l-rose-500">
+              <p class="text-xs text-slate-400">📉 ចំណាយសរុប (តាមកាលបរិច្ឆេទជ្រើស)</p>
+              <h3 id="fin-total-expense-usd" class="text-2xl font-extrabold text-rose-400 mt-1">$0.00</h3>
+              <p id="fin-total-expense-khr" class="text-xs text-slate-300 mt-0.5">0 ៛</p>
+            </div>
+            <div class="glass-card rounded-3xl p-5 border-l-4 border-l-cyan-400">
+              <p class="text-xs text-slate-400">💎 ប្រាក់ចំណេញសុទ្ធ (ចំណូល - ចំណាយ)</p>
+              <h3 id="fin-net-profit-usd" class="text-2xl font-extrabold text-cyan-400 mt-1">$0.00</h3>
+              <p id="fin-net-profit-khr" class="text-xs text-slate-300 mt-0.5">0 ៛</p>
+            </div>
+          </div>
+
+          <!-- Transactions Ledger -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>📒</span>
+                <span>តារាងកត់ត្រាចំណូល-ចំណាយ</span>
+              </h3>
+              <span id="fin-records-count" class="text-xs text-slate-400">0 ប្រតិបត្តិការ</span>
+            </div>
+
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[740px]">
+                <thead>
+                  <tr class="border-b border-white/10 text-xs text-slate-400">
+                    <th class="py-3 px-3 font-medium">កាលបរិច្ឆេទ</th>
+                    <th class="py-3 px-3 font-medium">ប្រភេទ</th>
+                    <th class="py-3 px-3 font-medium">ចំណាត់ថ្នាក់</th>
+                    <th class="py-3 px-3 font-medium">បរិយាយ</th>
+                    <th class="py-3 px-3 font-medium">ប្រភព</th>
+                    <th class="py-3 px-3 font-medium text-right">ចំនួនទឹកប្រាក់</th>
+                    <th class="py-3 px-3 font-medium text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="fin-table-body" class="divide-y divide-white/5 text-sm">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="fin-mobile-cards" class="md:hidden space-y-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: DEBT MANAGEMENT (បញ្ជីជំពាក់)
+             ========================================================= -->
+        <section id="view-debts" class="tab-view hidden space-y-5 animate-view">
+          <!-- Debt Summary Stats -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">បញ្ជីកំពុងជំពាក់</p>
+              <p id="debt-stat-active" class="text-xl font-bold text-amber-400 mt-1">0 បញ្ជី</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">ជំពាក់ដើមសរុប</p>
+              <p id="debt-stat-original" class="text-xl font-bold text-slate-100 mt-1">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">បានសងរួចសរុប</p>
+              <p id="debt-stat-paid" class="text-xl font-bold text-emerald-400 mt-1">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="text-xs text-slate-400">នៅសល់ត្រូវទារ</p>
+              <p id="debt-stat-remaining" class="text-xl font-bold text-rose-400 mt-1">$0.00</p>
+            </div>
+          </div>
+
+          <!-- Debt Search & Filter -->
+          <div class="glass-card rounded-3xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+              <input id="debt-search-input" type="text" placeholder="ស្វែងរកឈ្មោះអតិថិជន លេខទូរស័ព្ទ ឬលេខវិក្កយបត្រ..." class="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="App.setDebtFilter('unpaid')" data-debt-filter="unpaid" class="debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">🔴 មិនទាន់សង / សងខ្លះ</button>
+              <button onclick="App.setDebtFilter('settled')" data-debt-filter="settled" class="debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">🟢 សងរួចរាល់</button>
+              <button onclick="App.setDebtFilter('all')" data-debt-filter="all" class="debt-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">ទាំងអស់</button>
+            </div>
+          </div>
+
+          <!-- Debts Cards List -->
+          <div id="debt-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Tab Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-card border-t border-white/10 rounded-none px-1.5 py-1.5" aria-label="ម៉ឺនុយទូរស័ព្ទ">
+      <div class="grid grid-cols-5 gap-1 max-w-xl mx-auto">
+        <button data-tab="dashboard" onclick="App.switchTab('dashboard')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition">
+          <span class="text-lg leading-none mb-0.5">📊</span>
+          <span class="truncate w-full text-center">ទិដ្ឋភាព</span>
+        </button>
+
+        <button data-tab="pos" onclick="App.switchTab('pos')" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition">
+          <span class="text-lg leading-none mb-0.5">🛒</span>
+          <span class="truncate w-full text-center">លក់ទំនិញ</span>
+          <span id="mobile-nav-cart-badge" class="hidden absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full theme-bg-solid text-[10px] font-bold items-center justify-center">0</span>
+        </button>
+
+        <button data-tab="inventory" onclick="App.switchTab('inventory')" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition">
+          <span class="text-lg leading-none mb-0.5">📦</span>
+          <span class="truncate w-full text-center">ស្ដុក</span>
+          <span id="mobile-nav-lowstock-badge" class="hidden absolute top-1 right-2.5 w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+
+        <button data-tab="finance" onclick="App.switchTab('finance')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition">
+          <span class="text-lg leading-none mb-0.5">💰</span>
+          <span class="truncate w-full text-center">ចំណូល-ចំណាយ</span>
+        </button>
+
+        <button data-tab="debts" onclick="App.switchTab('debts')" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition">
+          <span class="text-lg leading-none mb-0.5">📝</span>
+          <span class="truncate w-full text-center">ជំពាក់</span>
+          <span id="mobile-nav-debt-badge" class="hidden absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODALS CONTAINER
+       ========================================================= -->
+  <div id="modals-root" class="no-print">
+
+    <!-- 1. Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>💳</span>
+            <span>ទូទាត់ប្រាក់ និងចេញវិក្កយបត្រ</span>
+          </h3>
+          <button onclick="App.closeModal('checkout-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <form id="checkout-form" onsubmit="App.submitCheckout(event)" class="space-y-4 mt-4">
+          <!-- Order Total Summary Box -->
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400">សរុបត្រូវទូទាត់ (<span id="chk-items-count">0</span> មុខ)</p>
+              <p id="chk-discount-note" class="text-xs text-amber-300 hidden"></p>
+            </div>
+            <div class="text-right">
+              <div id="chk-total-usd" class="text-2xl font-extrabold text-emerald-400">$0.00</div>
+              <div id="chk-total-khr" class="text-sm font-bold text-amber-300">0 ៛</div>
+            </div>
+          </div>
+
+          <!-- Payment Status Options -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">ជម្រើសការទូទាត់</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="chk-opt-paid" onclick="App.setCheckoutMode('paid')" class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-2.5">
+                <span class="text-2xl">✅</span>
+                <div>
+                  <p class="font-bold text-sm">បង់ប្រាក់រួច</p>
+                  <p class="text-[11px] opacity-75">ទូទាត់ពេញលេញ</p>
+                </div>
+              </button>
+              <button type="button" id="chk-opt-debt" onclick="App.setCheckoutMode('debt')" class="p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-2.5">
+                <span class="text-2xl">📝</span>
+                <div>
+                  <p class="font-bold text-sm">ជំពាក់</p>
+                  <p class="text-[11px] opacity-75">កត់ត្រាបំណុលអតិថិជន</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Paid Mode Fields -->
+          <div id="chk-paid-fields" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">ឈ្មោះអតិថិជន (ស្រេចចិត្ត)</label>
+                <input id="chk-paid-customer" type="text" placeholder="អតិថិជនទូទៅ" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">វិធីបង់ប្រាក់</label>
+                <select id="chk-payment-method" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="💵 សាច់ប្រាក់">💵 សាច់ប្រាក់</option>
+                  <option value="📱 ABA / QR">📱 ABA / QR</option>
+                  <option value="🏦 ផ្ទេរប្រាក់">🏦 ផ្ទេរប្រាក់</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dual Currency Cash Received Calculator -->
+            <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-200">💰 ប្រាក់ទទួលបាន (អាចបញ្ចូល $ ឬ ៛ រួមគ្នា)</span>
+                <button type="button" onclick="App.fillExactCash()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold">
+                  គ្រប់ចំនួន
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">ទទួលជាដុល្លារ ($)</label>
+                  <input id="chk-recv-usd" type="number" min="0" step="any" placeholder="0.00" oninput="App.updateCheckoutChange()" class="glass-input w-full px-3 py-2 rounded-xl text-sm font-bold text-emerald-300" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">ទទួលជារៀល (៛)</label>
+                  <input id="chk-recv-khr" type="number" min="0" step="any" placeholder="0" oninput="App.updateCheckoutChange()" class="glass-input w-full px-3 py-2 rounded-xl text-sm font-bold text-amber-300" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-white/10 text-sm">
+                <span id="chk-change-label" class="text-slate-300 font-medium">ប្រាក់អាប់ត្រឡប់៖</span>
+                <div class="text-right">
+                  <span id="chk-change-usd" class="font-bold text-cyan-400">$0.00</span>
+                  <span class="text-slate-500 mx-1">/</span>
+                  <span id="chk-change-khr" class="font-bold text-amber-300">0 ៛</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Debt Mode Fields -->
+          <div id="chk-debt-fields" class="hidden space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">ឈ្មោះអតិថិជនជំពាក់ <span class="text-rose-400">*</span></label>
+                <input id="chk-debt-customer" list="existing-debtors-list" type="text" placeholder="បញ្ចូលឈ្មោះអតិថិជន..." class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                <datalist id="existing-debtors-list"></datalist>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">លេខទូរស័ព្ទ</label>
+                <input id="chk-debt-phone" type="tel" placeholder="012 345 678" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="chk-debt-deposit-label" class="block text-xs text-slate-300 mb-1">ប្រាក់កក់ / បង់មុន ($)</label>
+                <input id="chk-debt-deposit" type="number" min="0" step="any" value="0" oninput="App.updateDebtRemainingPreview()" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-300" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">កំណត់ចំណាំ / ថ្ងៃសន្យាសង</label>
+                <input id="chk-debt-note" type="text" placeholder="ឧ. សន្យាសងចុងខែ" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 flex items-center justify-between text-xs">
+              <span class="text-rose-200">ទឹកប្រាក់នៅជំពាក់សរុប៖</span>
+              <span id="chk-debt-remaining-preview" class="font-bold text-rose-300 text-sm">$0.00 (0 ៛)</span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button type="button" onclick="App.closeModal('checkout-modal')" class="flex-1 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">
+              បោះបង់
+            </button>
+            <button type="submit" class="flex-[2] py-3 rounded-2xl theme-btn-primary font-bold text-sm">
+              ✅ បញ្ជាក់ការលក់ និងចេញវិក្កយបត្រ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. Printable Receipt Popup Modal -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden animate-modal">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <span>🧾</span>
+            <span>វិក្កយបត្រលក់ទំនិញ</span>
+          </h3>
+          <button onclick="App.closeModal('receipt-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 bg-slate-950/60">
+          <!-- Receipt Paper Preview -->
+          <div id="receipt-preview-box" class="bg-white text-slate-900 rounded-2xl p-5 shadow-xl max-w-[340px] mx-auto text-xs leading-relaxed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-white/10 flex gap-3">
+          <button onclick="App.closeModal('receipt-modal')" class="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">
+            ✖️ បិទ
+          </button>
+          <button onclick="App.printReceipt()" class="flex-[2] py-2.5 rounded-2xl theme-btn-primary font-bold text-sm flex items-center justify-center gap-2">
+            <span>🖨️</span>
+            <span>បោះពុម្ពវិក្កយបត្រ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Product Add/Edit Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 id="product-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+            <span>📦</span>
+            <span>បន្ថែមទំនិញថ្មី</span>
+          </h3>
+          <button onclick="App.closeModal('product-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <form id="product-form" onsubmit="App.saveProduct(event)" class="space-y-4 mt-4">
+          <input type="hidden" id="prod-id" />
+
+          <!-- Emoji / Image Preview & Selector -->
+          <div class="rounded-2xl bg-slate-950/50 border border-white/10 p-3.5 space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div id="prod-media-preview" class="w-16 h-16 rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center text-3xl overflow-hidden shrink-0">
+                📦
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Emoji ទំនិញ</label>
+                    <input id="prod-emoji" type="text" value="📦" maxlength="6" oninput="App.updateProductMediaPreview()" class="glass-input w-full px-3 py-1.5 rounded-xl text-center text-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">បញ្ចូលរូបភាព (ស្រេចចិត្ត)</label>
+                    <label class="block w-full px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-center text-slate-200 cursor-pointer transition">
+                      📷 ជ្រើសរើសរូប
+                      <input id="prod-image-file" type="file" accept="image/*" onchange="App.handleProductImageUpload(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="prod-image-url" type="url" placeholder="ឬបិទភ្ជាប់ Link រូបភាព (https://...)" oninput="App.updateProductMediaPreview()" class="glass-input w-full px-3 py-1.5 rounded-xl text-xs" />
+                  <button type="button" onclick="App.clearProductImage()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs shrink-0" title="លុបរូបភាព">លុបរូប</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Emoji Picker -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" onclick="App.pickProductEmoji('☕')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">☕</button>
+              <button type="button" onclick="App.pickProductEmoji('🧋')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🧋</button>
+              <button type="button" onclick="App.pickProductEmoji('🥤')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🥤</button>
+              <button type="button" onclick="App.pickProductEmoji('💧')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">💧</button>
+              <button type="button" onclick="App.pickProductEmoji('🍺')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🍺</button>
+              <button type="button" onclick="App.pickProductEmoji('🍜')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🍜</button>
+              <button type="button" onclick="App.pickProductEmoji('🥖')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🥖</button>
+              <button type="button" onclick="App.pickProductEmoji('🍪')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🍪</button>
+              <button type="button" onclick="App.pickProductEmoji('🥛')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🥛</button>
+              <button type="button" onclick="App.pickProductEmoji('🌾')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🌾</button>
+              <button type="button" onclick="App.pickProductEmoji('🧴')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🧴</button>
+              <button type="button" onclick="App.pickProductEmoji('🧂')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🧂</button>
+              <button type="button" onclick="App.pickProductEmoji('🥚')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">🥚</button>
+              <button type="button" onclick="App.pickProductEmoji('📦')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-lg">📦</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ឈ្មោះទំនិញ <span class="text-rose-400">*</span></label>
+              <input id="prod-name" type="text" required placeholder="ឧ. កាហ្វេទឹកដោះគោទឹកកក" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ប្រភេទទំនិញ <span class="text-rose-400">*</span></label>
+              <input id="prod-category" list="product-categories-list" type="text" required placeholder="ឧ. ភេសជ្ជៈ" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              <datalist id="product-categories-list">
+                <option value="ភេសជ្ជៈ"></option>
+                <option value="អាហារសម្រន់"></option>
+                <option value="គ្រឿងទេស"></option>
+                <option value="របស់ប្រើប្រាស់"></option>
+                <option value="ផ្សេងៗ"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label id="prod-cost-label" class="block text-xs text-slate-300 mb-1">តម្លៃដើម ($) <span class="text-rose-400">*</span></label>
+              <input id="prod-cost" type="number" min="0" step="any" required oninput="App.updateProductProfitPreview()" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold" />
+            </div>
+            <div>
+              <label id="prod-price-label" class="block text-xs text-slate-300 mb-1">តម្លៃលក់ ($) <span class="text-rose-400">*</span></label>
+              <input id="prod-price" type="number" min="0" step="any" required oninput="App.updateProductProfitPreview()" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-300" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-xs text-slate-300 mb-1">ចំនួនស្ដុក <span class="text-rose-400">*</span></label>
+              <input id="prod-stock" type="number" min="0" step="1" required class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div id="prod-profit-preview" class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2 text-xs text-emerald-300 flex items-center justify-between">
+            <span>ប្រាក់ចំណេញរំពឹងទុកក្នុង ១ ឯកតា៖</span>
+            <span class="font-bold">$0.00 (0%)</span>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button type="button" onclick="App.closeModal('product-modal')" class="flex-1 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">
+              បោះបង់
+            </button>
+            <button type="submit" class="flex-[2] py-3 rounded-2xl theme-btn-primary font-bold text-sm">
+              💾 រក្សាទុកទំនិញ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 4. Add Expense / Manual Income Modal -->
+    <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 id="expense-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+            <span>💸</span>
+            <span>កត់ត្រាចំណាយប្រចាំថ្ងៃ</span>
+          </h3>
+          <button onclick="App.closeModal('expense-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <form id="expense-form" onsubmit="App.saveManualTransaction(event)" class="space-y-4 mt-4">
+          <input type="hidden" id="exp-type" value="expense" />
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">បរិយាយ <span class="text-rose-400">*</span></label>
+            <input id="exp-desc" type="text" required placeholder="ឧ. ទិញទឹកកក ឬបង់ថ្លៃភ្លើង..." class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ប្រភេទ</label>
+              <select id="exp-category" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">កាលបរិច្ឆេទ <span class="text-rose-400">*</span></label>
+              <input id="exp-date" type="date" required class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-slate-300">ចំនួនទឹកប្រាក់ <span class="text-rose-400">*</span></label>
+              <div class="flex rounded-lg overflow-hidden border border-white/10 bg-slate-900">
+                <button type="button" id="exp-curr-usd" onclick="App.setExpenseCurrency('USD')" class="px-2.5 py-1 text-xs font-bold bg-emerald-500 text-slate-950">USD ($)</button>
+                <button type="button" id="exp-curr-khr" onclick="App.setExpenseCurrency('KHR')" class="px-2.5 py-1 text-xs font-bold text-slate-300">KHR (៛)</button>
+              </div>
+            </div>
+            <input id="exp-amount" type="number" min="0.01" step="any" required oninput="App.updateExpenseConversionPreview()" placeholder="0.00" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-base font-bold" />
+            <p id="exp-conversion-preview" class="text-xs text-amber-300 mt-1">ស្មើនឹង៖ $0.00 (0 ៛)</p>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button type="button" onclick="App.closeModal('expense-modal')" class="flex-1 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">
+              បោះបង់
+            </button>
+            <button type="submit" id="exp-submit-btn" class="flex-[2] py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-bold text-sm shadow-lg transition">
+              💾 រក្សាទុកចំណាយ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 5. Debt Details Modal -->
+    <div id="debt-details-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>📋</span>
+            <span>ព័ត៌មានលម្អិតការជំពាក់</span>
+          </h3>
+          <button onclick="App.closeModal('debt-details-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <div id="debt-details-content" class="mt-4 space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Debt Repayment Modal -->
+    <div id="debt-repay-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>💵</span>
+            <span>កត់ត្រាការសងប្រាក់ជំពាក់</span>
+          </h3>
+          <button onclick="App.closeModal('debt-repay-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <form id="debt-repay-form" onsubmit="App.submitRepayment(event)" class="space-y-4 mt-4">
+          <input type="hidden" id="repay-debt-id" />
+
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 space-y-1">
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>អតិថិជន</span>
+              <span id="repay-customer-name" class="font-bold text-white"></span>
+            </div>
+            <div class="flex justify-between items-baseline pt-1">
+              <span class="text-xs text-rose-300">ទឹកប្រាក់នៅជំពាក់៖</span>
+              <div class="text-right">
+                <div id="repay-remaining-usd" class="text-xl font-extrabold text-rose-400">$0.00</div>
+                <div id="repay-remaining-khr" class="text-xs text-amber-300">0 ៛</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="App.fillRepayAmount(0.5)" class="flex-1 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+              សង ៥០%
+            </button>
+            <button type="button" onclick="App.fillRepayAmount(1)" class="flex-1 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
+              💯 សងផ្ដាច់ ១០០%
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-slate-300">ចំនួនទឹកប្រាក់សង <span class="text-rose-400">*</span></label>
+              <div class="flex rounded-lg overflow-hidden border border-white/10 bg-slate-900">
+                <button type="button" id="repay-curr-usd" onclick="App.setRepayCurrency('USD')" class="px-2.5 py-1 text-xs font-bold bg-emerald-500 text-slate-950">USD ($)</button>
+                <button type="button" id="repay-curr-khr" onclick="App.setRepayCurrency('KHR')" class="px-2.5 py-1 text-xs font-bold text-slate-300">KHR (៛)</button>
+              </div>
+            </div>
+            <input id="repay-amount" type="number" min="0.01" step="any" required oninput="App.updateRepayPreview()" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-base font-bold text-emerald-300" />
+            <p id="repay-preview" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">វិធីទូទាត់</label>
+              <select id="repay-method" class="glass-input w-full px-3 py-2 rounded-xl text-sm">
+                <option value="💵 សាច់ប្រាក់">💵 សាច់ប្រាក់</option>
+                <option value="📱 ABA / QR">📱 ABA / QR</option>
+                <option value="🏦 ផ្ទេរប្រាក់">🏦 ផ្ទេរប្រាក់</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">កំណត់ចំណាំ</label>
+              <input id="repay-note" type="text" placeholder="ឧ. សងប្រាក់ខ្លះ" class="glass-input w-full px-3 py-2 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button type="button" onclick="App.closeModal('debt-repay-modal')" class="flex-1 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition">
+              បោះបង់
+            </button>
+            <button type="submit" class="flex-[2] py-3 rounded-2xl theme-btn-primary font-bold text-sm">
+              ✅ រក្សាទុកការសងប្រាក់
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 7. Settings & Backup Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>⚙️</span>
+            <span>ការកំណត់ហាង និងបម្រុងទុកទិន្នន័យ</span>
+          </h3>
+          <button onclick="App.closeModal('settings-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <form id="settings-form" onsubmit="App.saveSettings(event)" class="space-y-4 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ឈ្មោះហាង</label>
+              <input id="set-shop-name" type="text" required class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">លេខទូរស័ព្ទហាង</label>
+              <input id="set-shop-phone" type="text" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">អាសយដ្ឋានហាង (បង្ហាញលើវិក្កយបត្រ)</label>
+            <input id="set-shop-address" type="text" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">💱 រូបិយប័ណ្ណគោលក្នុងកម្មវិធី (សម្រាប់លក់ទំនិញ និងបញ្ចូលស្ដុក)</label>
+            <input type="hidden" id="set-primary-currency" value="USD" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="set-curr-opt-usd" onclick="App.selectSettingsPrimaryCurrency('USD')" class="p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5">
+                <span class="text-xl">💵</span>
+                <div>
+                  <p class="text-xs font-bold">ដុល្លារ ($ USD)</p>
+                  <p class="text-[10px] opacity-75">បង្ហាញ $ ជាគោល • បម្លែង ៛</p>
+                </div>
+              </button>
+              <button type="button" id="set-curr-opt-khr" onclick="App.selectSettingsPrimaryCurrency('KHR')" class="p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5">
+                <span class="text-xl">🇰🇭</span>
+                <div>
+                  <p class="text-xs font-bold">រៀល (៛ KHR)</p>
+                  <p class="text-[10px] opacity-75">បង្ហាញ ៛ ជាគោល • បម្លែង $</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">អត្រាប្តូរប្រាក់ (១ ដុល្លារ = ៛)</label>
+              <input id="set-exchange-rate" type="number" min="100" step="50" required class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-amber-300" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">កម្រិតជូនដំណឹងស្ដុកទាប</label>
+              <input id="set-low-stock" type="number" min="1" step="1" required class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+            </div>
+          </div>
+
+        <!-- Remember Last Usage Setting -->
+          <div class="rounded-2xl bg-slate-950/50 border border-white/10 p-3.5 space-y-2.5">
+            <label for="set-remember-usage" class="flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span>🧠</span>
+                  <span>ចងចាំការប្រើប្រាស់លើកចុងក្រោយ</span>
+                </p>
+                <p class="text-[11px] text-slate-400">រក្សាទុកផ្ទាំងចុងក្រោយ កន្ត្រកទំនិញ ការស្វែងរក និងតម្រងដោយស្វ័យប្រវត្តិ</p>
+              </div>
+              <input id="set-remember-usage" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0" />
+            </label>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px]">
+              <span id="set-last-usage-info" class="text-slate-400">មិនទាន់មានកំណត់ត្រាប្រើប្រាស់</span>
+              <button type="button" onclick="App.resetLastUsageMemory()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold transition">
+                🧹 សម្អាតការចងចាំ
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl theme-btn-primary font-bold text-sm">
+            💾 រក្សាទុកការកំណត់
+          </button>
+        </form>
+
+        <!-- Theme Color Shortcut -->
+        <div class="mt-5 pt-4 border-t border-white/10">
+          <button type="button" onclick="App.closeModal('settings-modal'); App.openThemeModal()" class="w-full py-2.5 px-4 rounded-2xl glass-soft hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-100 transition flex items-center justify-between">
+            <span class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full theme-dot border border-white/30"></span>
+              <span>🎨 ប្ដូរពណ៌កម្មវិធី និងផ្ទៃខាងក្រោយ</span>
+            </span>
+            <span class="theme-text">បើក →</span>
+          </button>
+        </div>
+
+        <!-- JSON Export / Import & Demo Reset -->
+        <div class="mt-6 pt-5 border-t border-white/10 space-y-3">
+          <h4 class="text-xs font-bold text-slate-300">ការបម្រុងទុក និងស្ដារទិន្នន័យ (JSON)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="App.exportJSON()" class="py-2.5 px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition flex items-center justify-center gap-2">
+              <span>⬇️</span>
+              <span>នាំចេញទិន្នន័យ JSON</span>
+            </button>
+            <button type="button" onclick="App.triggerImportJSON()" class="py-2.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-bold transition flex items-center justify-center gap-2">
+              <span>⬆️</span>
+              <span>នាំចូលទិន្នន័យ JSON</span>
+            </button>
+          </div>
+          <button type="button" onclick="App.resetDemoData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-semibold transition">
+            🔄 កំណត់ទិន្នន័យសាកល្បងឡើងវិញ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Theme Color Switcher Modal -->
+    <div id="theme-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 animate-modal">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>🎨</span>
+            <span>ប្ដូរពណ៌កម្មវិធី</span>
+          </h3>
+          <button onclick="App.closeModal('theme-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✖️</button>
+        </div>
+
+        <div class="space-y-5 mt-4">
+          <!-- Live Theme Preview -->
+          <div class="rounded-2xl bg-slate-950/55 border border-white/10 p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl theme-btn-primary flex items-center justify-center text-xl shrink-0">✨</div>
+              <div class="min-w-0">
+                <p class="text-xs text-slate-400">ពណ៌កំពុងប្រើប្រាស់</p>
+                <p id="theme-preview-label" class="text-sm font-bold text-white truncate">បៃតងមរកត</p>
+              </div>
+            </div>
+            <span class="px-3.5 py-2 rounded-xl theme-btn-primary text-xs font-bold shrink-0">
+              🛒 គំរូប៊ូតុង
+            </span>
+          </div>
+
+          <!-- Accent Color Presets -->
+          <div>
+            <h4 class="text-xs font-bold text-slate-300 mb-2.5">🌈 ពណ៌ចម្បង (Accent Color)</h4>
+            <div id="theme-accent-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Custom Hex Color Picker -->
+          <div class="rounded-2xl bg-slate-950/50 border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-white">🎯 ជ្រើសរើសពណ៌ផ្ទាល់ខ្លួន</p>
+              <p class="text-[11px] text-slate-400">ចុចលើប្រអប់ពណ៌ដើម្បីរើសពណ៌តាមចំណង់ចំណូលចិត្ត</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="theme-custom-hex-text" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-200">#10b981</span>
+              <input
+                id="theme-custom-color"
+                type="color"
+                value="#10b981"
+                oninput="App.selectCustomAccent(this.value)"
+                class="w-11 h-10 rounded-xl bg-transparent border border-white/20 cursor-pointer p-0.5"
+                title="រើសពណ៌ផ្ទាល់ខ្លួន"
+              />
+            </div>
+          </div>
+
+          <!-- Background Style Presets -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold text-slate-300">🌌 ពណ៌ផ្ទៃខាងក្រោយ (ខាងក្រោយគ្រាប់ចុចទំនិញ និងទំព័រ)</h4>
+            <div id="theme-bg-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+            <div class="rounded-2xl bg-slate-950/50 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-white">🎨 រើសពណ៌ផ្ទៃខាងក្រោយផ្ទាល់ខ្លួន</p>
+                <p class="text-[11px] text-slate-400">ប្ដូរពណ៌ផ្ទៃខាងក្រោយទៅពណ៌ណាមួយតាមចិត្ត</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="theme-custom-bg-hex" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-200">#060913</span>
+                <input
+                  id="theme-custom-bg"
+                  type="color"
+                  value="#060913"
+                  oninput="App.selectCustomBg(this.value)"
+                  class="w-11 h-10 rounded-xl bg-transparent border border-white/20 cursor-pointer p-0.5"
+                  title="រើសពណ៌ផ្ទៃខាងក្រោយផ្ទាល់ខ្លួន"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2.5 pt-2 border-t border-white/10">
+            <button type="button" onclick="App.resetThemeDefault()" class="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition">
+              🔄 ពណ៌ដើមវិញ
+            </button>
+            <button type="button" onclick="App.closeModal('theme-modal')" class="flex-[2] py-2.5 rounded-2xl theme-btn-primary text-sm font-bold">
+              ✅ រួចរាល់
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+      <div class="glass-card rounded-3xl w-full max-w-sm p-6 space-y-4 animate-modal">
+        <div class="flex items-start gap-3">
+          <div id="confirm-icon" class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
+            ⚠️
+          </div>
+          <div>
+            <h4 id="confirm-title" class="font-bold text-base text-white">បញ្ជាក់សកម្មភាព</h4>
+            <p id="confirm-message" class="text-xs text-slate-300 mt-1"></p>
+          </div>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition">
+            បោះបង់
+          </button>
+          <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition">
+            យល់ព្រម
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" onchange="App.handleImportJSON(event)" />
+
+  <!-- Dedicated Printable Sheet (Rendered ONLY on Print) -->
+  <div id="print-sheet"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
+
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
